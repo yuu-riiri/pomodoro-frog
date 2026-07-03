@@ -1,0 +1,131 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:AppChistes"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="AppChistes.MainWindow"
+        x:DataType="local:MainWindow"
+        Title="AppChistes">
+
+    <Window.Resources>
+        <local:BoolToStrikethroughConverter x:Key="StrikeConverter"/>
+    </Window.Resources>
+
+    <StackPanel Margin="20">
+
+        <!-- Título, visible cuando NO se edita -->
+        <TextBlock Text="{Binding TitleVM.Title}"
+                   FontSize="28"
+                   FontWeight="Bold"
+                   HorizontalAlignment="Center"
+                   IsVisible="{Binding !TitleVM.IsEditing}"/>
+
+        <!-- Campo de edición, visible cuando SÍ se edita -->
+        <TextBox Text="{Binding TitleVM.Title}"
+                 FontSize="28"
+                 HorizontalAlignment="Center"
+                 Width="300"
+                 IsVisible="{Binding TitleVM.IsEditing}"/>
+
+        <!-- Botón "Editar", visible cuando NO se edita -->
+        <Button Content="Editar título"
+                HorizontalAlignment="Center"
+                Margin="0,8,0,0"
+                Command="{Binding TitleVM.StartEditingCommand}"
+                IsVisible="{Binding !TitleVM.IsEditing}"/>
+
+        <!-- Botón "Listo", visible cuando SÍ se edita -->
+        <Button Content="Listo"
+                HorizontalAlignment="Center"
+                Margin="0,8,0,0"
+                Command="{Binding TitleVM.FinishEditingCommand}"
+                IsVisible="{Binding TitleVM.IsEditing}"/>
+
+        <!-- Campo para agregar tareas -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBox Name="NewTaskInput"
+                     PlaceholderText="Nueva tarea..."
+                     Width="200"/>
+            <Button Content="Añadir"
+                    Click="AddTask_Click"
+                    Margin="8,0,0,0"/>
+        </StackPanel>
+
+        <!-- Lista de tareas -->
+        <ItemsControl ItemsSource="{Binding Tasks}" Margin="0,0,0,20">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local:TaskItem">
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <CheckBox IsChecked="{Binding IsDone}"/>
+                        <TextBlock Text="{Binding Text}"
+                                   VerticalAlignment="Center"
+                                   TextDecorations="{Binding IsDone, Converter={StaticResource StrikeConverter}}"
+                                   Margin="8,0,0,0"/>
+                        <Button Content="🗑"
+                                Click="DeleteTask_Click"
+                                Margin="8,0,0,0"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Botones de modo (se generan desde C#) -->
+        <StackPanel Name="ModeButtons"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,20"/>
+
+        <!-- Timers -->
+        <TextBlock Name="WorkDisplay"
+                   Text="25:00"
+                   FontSize="48"
+                   HorizontalAlignment="Center"/>
+        <TextBlock Name="BreakDisplay"
+                   Text="05:00"
+                   FontSize="32"
+                   HorizontalAlignment="Center"/>
+
+        <!-- Controles del timer -->
+        <Button Name="StartButton"
+                Content="Iniciar"
+                Click="StartButton_Click"
+                HorizontalAlignment="Center"
+                Margin="0,20,0,0"/>
+        <Button Name="PauseButton"
+                Content="Pausar"
+                Click="PauseButton_Click"
+                HorizontalAlignment="Center"
+                Margin="0,10,0,0"/>
+        <Button Name="ResetButton"
+                Content="Restablecer"
+                Click="ResetButton_Click"
+                HorizontalAlignment="Center"
+                Margin="0,10,0,0"/>
+
+        <!-- La rana y el globo de dialogo -->
+<StackPanel HorizontalAlignment="Right" Margin="0,20,0,0">
+
+        <!-- Globo de dialogo, solo visible cuando habla -->
+    <Border Background="#FFF857"
+    CornerRadius="12"
+    Padding="12,8"
+    MaxWidth="200"
+    IsVisible="{Binding FrogVM.IsSpeaking}">
+    <TextBlock Text="{Binding FrogVM.Message}"
+    Foreground="#333333"
+    TextWrapping="Wrap"/>
+    </Border>
+
+            <!-- La rana -->
+    <Button Content="🐸"
+    FontSize="48"
+    Background="Transparent"
+    BorderThickness="0"
+    HorizontalAlignment="Right"
+    Command="{Binding FrogVM.PokeCommand}"/>
+
+</StackPanel>
+
+    </StackPanel>
+</Window>

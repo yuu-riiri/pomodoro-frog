@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AppChistes.ConfirmDeleteWindow"
+        Title="Confirmar"
+        Width="320"
+        Height="220"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#FFFDF8"
+        FontFamily="{StaticResource PixelFont}">
+
+    <StackPanel Margin="20" VerticalAlignment="Center">
+
+        <TextBlock Text="¿Seguro que quieres eliminar esta tarea que has completado? :)"
+                   FontSize="14"
+                   Foreground="#5B5B7A"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center"
+                   Margin="0,0,0,16"/>
+
+        <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,16">
+            <Button Name="ConfirmButton"
+                    Click="ConfirmButton_Click"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Margin="8,0">
+                <Image Source="avares://AppChistes/Assets/check.png" Width="40" Height="40"/>
+            </Button>
+            <Button Name="CancelButton"
+                    Click="CancelButton_Click"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Margin="8,0">
+                <Image Source="avares://AppChistes/Assets/x.png" Width="40" Height="40"/>
+            </Button>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Click="ToggleSkip_Click"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="0"
+                    VerticalAlignment="Center">
+                <Panel>
+                    <Image Name="EmptyCheck"
+                           Source="avares://AppChistes/Assets/check_empty.png"
+                           Width="24" Height="24"/>
+                    <Image Name="DoneCheck"
+                           Source="avares://AppChistes/Assets/check_done.png"
+                           Width="24" Height="24"
+                           IsVisible="False"/>
+                </Panel>
+            </Button>
+            <TextBlock Text="No volver a mostrar"
+                       Foreground="#5B5B7A"
+                       VerticalAlignment="Center"
+                       Margin="8,0,0,0"/>
+        </StackPanel>
+
+    </StackPanel>
+</Window>

@@ -1,0 +1,337 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:AppChistes"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        x:Class="AppChistes.MainWindow"
+        x:DataType="local:MainWindow"
+        Title="PomodoroFrog"
+        Width="450"
+        Height="760"
+        CanResize="False"
+        FontFamily="{StaticResource PixelFont}"
+        RenderOptions.BitmapInterpolationMode="None">
+        <Window.Background>
+            <ImageBrush Source="avares://AppChistes/Assets/background.png"
+                        Stretch="Fill"/>
+        </Window.Background>                 
+
+    <Window.Resources>
+        <local:BoolToStrikethroughConverter x:Key="StrikeConverter"/>
+        <local:CountToVisibilityConverter x:Key="EmptyConverter"/>
+    </Window.Resources>
+
+    <Window.Styles>
+        <!-- Casillas pixel: borde oscuro en todos los estados -->
+        <Style Selector="CheckBox /template/ Border#NormalRectangle">
+            <Setter Property="BorderBrush" Value="#5B5B7A"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="CheckBox:unchecked /template/ Border#NormalRectangle">
+            <Setter Property="BorderBrush" Value="#5B5B7A"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="CheckBox:checked /template/ Border#NormalRectangle">
+            <Setter Property="BorderBrush" Value="#5B5B7A"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="Button:pressed">
+            <Setter Property="Opacity" Value="0.7"/>
+            <Setter Property="RenderTransform" Value="scale(0.95)"/>
+        </Style>
+        <Style Selector="Button:pointerover">
+            <Setter Property="Opacity" Value="0.9"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>   <!-- 0: Título -->
+            <RowDefinition Height="Auto"/>   <!-- 1: Banner -->
+            <RowDefinition Height="Auto"/>   <!-- 2: Botones de modo -->
+            <RowDefinition Height="Auto"/>   <!-- 3: Timers -->
+            <RowDefinition Height="Auto"/>   <!-- 4: Controles -->
+            <RowDefinition Height="*"/>      <!-- 5: Lista + Rana -->
+        </Grid.RowDefinitions>
+
+        <!-- ===== FILA 0: TÍTULO ===== -->
+        <StackPanel Grid.Row="0" Height="90" Margin="0,0,0,16">
+
+            <!-- Título (cuando NO se edita) -->
+            <Viewbox MaxWidth="380"
+             MaxHeight="50"
+             HorizontalAlignment="Center"
+             StretchDirection="DownOnly"
+             IsVisible="{Binding !TitleVM.IsEditing}">
+            <TextBlock Text="{Binding TitleVM.Title}"
+               FontSize="28"
+               FontWeight="Bold"
+               FontFamily="{StaticResource PixelFontBold}"
+               Foreground="#3D3D5C"/>
+            </Viewbox>
+
+            <!-- Campo de edición (cuando SÍ se edita) -->
+            <TextBox Text="{Binding TitleVM.Title}"
+                     MaxLength="30"
+                     FontSize="28"
+                     FontFamily="{StaticResource PixelFontBold}"
+                     Foreground="#3D3D5C"
+                     HorizontalAlignment="Center"
+                     Width="300"
+                     IsVisible="{Binding TitleVM.IsEditing}"/>
+
+            <!-- Botón editar (lápiz) -->
+            <Button HorizontalAlignment="Center"
+                    Margin="0,8,0,0"
+                    Padding="4"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Command="{Binding TitleVM.StartEditingCommand}"
+                    IsVisible="{Binding !TitleVM.IsEditing}">
+                <Image Source="avares://AppChistes/Assets/edit.png" Width="32" Height="32"/>
+            </Button>
+
+            <!-- Botón listo (check) -->
+            <Button HorizontalAlignment="Center"
+                    Margin="0,8,0,0"
+                    Padding="4"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Command="{Binding TitleVM.FinishEditingCommand}"
+                    IsVisible="{Binding TitleVM.IsEditing}">
+                <Image Source="avares://AppChistes/Assets/check.png" Width="32" Height="32"/>
+            </Button>
+
+        </StackPanel>
+
+        <!-- ===== FILA 1: BANNER ANIMADO ===== -->
+        <Border Grid.Row="1"
+                Height="120"
+                CornerRadius="8"
+                ClipToBounds="True"
+                Margin="0,0,0,8">
+            <Canvas Name="BannerCanvas">
+                <Image Name="BannerImage1"
+                       Source="avares://AppChistes/Assets/banner.png"
+                       Width="820"
+                       Height="120"
+                       Canvas.Left="0"/>
+                <Image Name="BannerImage2"
+                       Source="avares://AppChistes/Assets/banner.png"
+                       Width="820"
+                       Height="120"
+                       Canvas.Left="820"/>
+            </Canvas>
+        </Border>
+
+        <!-- ===== FILA 2: BOTONES DE MODO ===== -->
+        <StackPanel Name="ModeButtons"
+                    Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,4"/>
+
+        <!-- ===== FILA 3: TIMERS ===== -->
+        <Grid Grid.Row="3" Margin="0,0,0,16">
+            <Image Source="avares://AppChistes/Assets/timers.png"
+                   Width="410"
+                   Height="140"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Name="WorkDisplay"
+                           Grid.Column="0"
+                           Text="25:00"
+                           FontSize="42"
+                           FontFamily="{StaticResource PixelFontBold}"
+                           Foreground="#5B5B7A"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Margin="0,-28,0,0"/>
+                <TextBlock Name="BreakDisplay"
+                           Grid.Column="1"
+                           Text="05:00"
+                           FontSize="42"
+                           FontFamily="{StaticResource PixelFontBold}"
+                           Foreground="#5B5B7A"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Margin="0,-28,0,0"/>
+            </Grid>
+        </Grid>
+
+        <!-- ===== FILA 4: CONTROLES ===== -->
+        <StackPanel Grid.Row="4"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Margin="0,-20,0,4">
+            <Button Name="StartButton"
+                    Click="StartButton_Click"
+                    Margin="4,0"
+                    Padding="4"
+                    Background="Transparent"
+                    BorderThickness="0">
+                <Image Source="avares://AppChistes/Assets/play.png" Width="40" Height="40"/>
+            </Button>
+            <Button Name="PauseButton"
+                    Click="PauseButton_Click"
+                    Margin="4,0"
+                    Padding="4"
+                    Background="Transparent"
+                    BorderThickness="0">
+                <Image Source="avares://AppChistes/Assets/pause.png" Width="40" Height="40"/>
+            </Button>
+            <Button Name="ResetButton"
+                    Click="ResetButton_Click"
+                    Margin="4,0"
+                    Padding="4"
+                    Background="Transparent"
+                    BorderThickness="0">
+                <Image Source="avares://AppChistes/Assets/restart.png" Width="40" Height="40"/>
+            </Button>
+        </StackPanel>
+
+        <!-- ===== FILA 5: ZONA INFERIOR (lista | rana) ===== -->
+        <Grid Grid.Row="5" Margin="-10,0,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Columna 0: Lista de tareas con fondo -->
+            <Grid Grid.Column="0">
+                <!-- Capa 1: el marco de fondo -->
+                <Image Source="avares://AppChistes/Assets/tasks_bg.png"
+                       Width="280"
+                       Height="250"
+                       VerticalAlignment="Top"/>
+
+                <!-- Capa 2: contenido encima del marco -->
+                <StackPanel Margin="20,45,20,20">
+                    <!-- Campo de agregar (fijo arriba) -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Panel Width="160" Height="36">
+                            <!-- Recuadro de fondo -->
+                            <Image Source="avares://AppChistes/Assets/input_bg.png"
+                                   Width="160" Height="36"/>
+                            <!-- Campo de texto, encima y transparente -->
+                            <TextBox Name="NewTaskInput"
+                                     PlaceholderText="Nueva tarea..."
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     VerticalContentAlignment="Center"
+                                     Padding="10,0"
+                                     Foreground="#5B5B7A"/>
+                        </Panel>
+                        <Button Click="AddTask_Click"
+                                Margin="6,0,0,0"
+                                Padding="2"
+                                Background="Transparent"
+                                BorderThickness="0">
+                            <Image Source="avares://AppChistes/Assets/add.png"
+                                   Width="28" Height="28"/>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Tareas con scroll -->
+                    <ScrollViewer Height="120"
+                                  VerticalScrollBarVisibility="Auto">
+                        <Panel>
+                            <TextBlock Text="No tienes tareas aún. ¡Ánimo!"
+                            Foreground="#5B5B7A"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            TextWrapping="Wrap"
+                            Margin="20"
+                            IsVisible="{Binding Tasks.Count, Converter={StaticResource EmptyConverter}}"/>
+
+                        <ItemsControl ItemsSource="{Binding Tasks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="local:TaskItem">
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <Button Command="{Binding ToggleCommand}"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Padding="0"
+                                                VerticalAlignment="Center">
+                                            <Panel>
+                                                <Image Source="avares://AppChistes/Assets/check_empty.png"
+                                                       Width="24" Height="24"
+                                                       IsVisible="{Binding !IsDone}"/>
+                                                <Image Source="avares://AppChistes/Assets/check_done.png"
+                                                       Width="24" Height="24"
+                                                       IsVisible="{Binding IsDone}"/>
+                                            </Panel>
+                                        </Button>
+                                        <TextBlock Text="{Binding Text}"
+                                                   Foreground="#5B5B7A"
+                                                   VerticalAlignment="Center"
+                                                   TextDecorations="{Binding IsDone, Converter={StaticResource StrikeConverter}}"
+                                                   Margin="6,0,0,0"/>
+                                        <Button Click="DeleteTask_Click"
+                                                Margin="6,0,0,0"
+                                                Padding="2"
+                                                Background="Transparent"
+                                                BorderThickness="0">
+                                            <Image Source="avares://AppChistes/Assets/trash.png"
+                                                   Width="24" Height="24"/>
+                                        </Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Panel>  
+                    </ScrollViewer>
+                </StackPanel>
+            </Grid>
+
+            <!-- Columna 1: Rana y su globo -->
+            <Grid Grid.Column="1"
+                  VerticalAlignment="Bottom"
+                  HorizontalAlignment="Right"
+                  Width="150">
+
+                <!-- La rana (abajo) -->
+                <Button Background="Transparent"
+                        BorderThickness="0"
+                        Padding="0"
+                        VerticalAlignment="Bottom"
+                        HorizontalAlignment="Center"
+                        Command="{Binding FrogVM.PokeCommand}">
+                    <Image Name="FrogImage"
+                           Source="avares://AppChistes/Assets/frog_1.png"
+                           Width="160"
+                           Height="160"
+                           Margin="0,0,0,-20"/>
+                </Button>
+
+                <!-- El globo flota ENCIMA, sin empujar nada -->
+                <Panel Width="180"
+                       Height="90"
+                       VerticalAlignment="Top"
+                       HorizontalAlignment="Right"
+                       Margin="0,-50,0,0"
+                       IsVisible="{Binding FrogVM.IsSpeaking}">
+                    <Image Source="avares://AppChistes/Assets/speech_bubble.png"
+                           Width="180"
+                           Height="90"/>
+                    <Viewbox VerticalAlignment="Center"
+         HorizontalAlignment="Center"
+         StretchDirection="DownOnly"
+         Margin="16,12,16,20">
+    <TextBlock Text="{Binding FrogVM.Message}"
+               Foreground="#5B5B7A"
+               TextWrapping="Wrap"
+               TextAlignment="Center"
+               Width="140"/>
+</Viewbox>
+                </Panel>
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+</Window>
